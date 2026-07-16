@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>위스키 컬렉션</title>
+  <style>
+    /* ==== STYLE: RESET/TOKENS ==== */
+    :root {
+      --c-bg: #f7f5f2;
+      --c-surface: #ffffff;
+      --c-surface-alt: #fbf8f4;
+      --c-border: #e0d9cf;
+      --c-text: #2a2320;
+      --c-muted: #7d7369;
+      --c-accent: #8b5e34;
+      --c-accent-fg: #ffffff;
+      --c-star: #d4a017;
+      --c-success: #2f6f4e;
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 16px;
+      --sp-4: 24px;
+      --sp-5: 32px;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 12px 32px rgba(42, 35, 32, 0.08);
+      --list-w: minmax(260px, 340px);
+      --bp: 768px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { color-scheme: light; }
+    body {
+      margin: 0;
+      font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--c-text);
+      background:
+        radial-gradient(circle at top, rgba(139, 94, 52, 0.08), transparent 35%),
+        linear-gradient(180deg, #f9f7f3 0%, var(--c-bg) 100%);
+    }
+    button, input, textarea, select { font: inherit; }
+    button {
+      border: 0;
+      background: none;
+      color: inherit;
+      padding: 0;
+      cursor: pointer;
+    }
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ==== STYLE: LAYOUT ==== */
+    #app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: var(--sp-5) var(--sp-4);
+    }
+    #app-header {
+      margin-bottom: var(--sp-4);
+      display: grid;
+      gap: var(--sp-3);
+    }
+    #app-main {
+      display: grid;
+      grid-template-columns: var(--list-w) minmax(0, 1fr);
+      gap: var(--sp-4);
+      align-items: start;
+    }
+
+    /* ==== STYLE: FILTER ==== */
+    #filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--sp-2);
+    }
+    .filter-btn {
+      border: 1px solid var(--c-border);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--c-muted);
+      border-radius: 999px;
+      padding: 10px 14px;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .filter-btn[aria-pressed="true"] {
+      border-color: var(--c-accent);
+      background: var(--c-accent);
+      color: var(--c-accent-fg);
+    }
+
+    /* ==== STYLE: LIST ==== */
+    #app-list,
+    #detail-panel,
+    #recommend-section {
+      border: 1px solid var(--c-border);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(10px);
+      box-shadow: var(--shadow);
+    }
+    #app-list {
+      min-height: 420px;
+      padding: var(--sp-3);
+      display: grid;
+      gap: var(--sp-2);
+    }
+    .whisky-card,
+    .recommend-card {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: var(--c-surface-alt);
+      padding: var(--sp-3);
+    }
+    .whisky-card[aria-selected="true"] {
+      border-color: var(--c-accent);
+      background: #fff7ef;
+    }
+    #list-empty {
+      padding: var(--sp-4);
+      color: var(--c-muted);
+    }
+
+    /* ==== STYLE: DETAIL ==== */
+    #detail-panel {
+      min-height: 420px;
+      padding: var(--sp-4);
+      display: grid;
+      gap: var(--sp-4);
+    }
+    #detail-empty,
+    #detail-content {
+      display: grid;
+      gap: var(--sp-3);
+    }
+    #detail-content[hidden] { display: none !important; }
+    #detail-name {
+      margin: 0;
+      font-size: clamp(1.4rem, 2vw, 2rem);
+      line-height: 1.15;
+    }
+    #detail-meta {
+      display: grid;
+      gap: var(--sp-2);
+      color: var(--c-muted);
+    }
+    #drink-controls,
+    #rating-stars {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      flex-wrap: wrap;
+    }
+    .star {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--c-border);
+      background: #fff;
+      color: var(--c-star);
+    }
+    .star[aria-pressed="true"] {
+      background: rgba(212, 160, 23, 0.12);
+      border-color: rgba(212, 160, 23, 0.4);
+    }
+
+    /* ==== STYLE: RECOMMEND ==== */
+    #recommend-section {
+      padding: var(--sp-4);
+      margin-top: var(--sp-4);
+      display: grid;
+      gap: var(--sp-3);
+    }
+    #recommend-list {
+      display: grid;
+      gap: var(--sp-2);
+    }
+    #recommend-empty {
+      color: var(--c-muted);
+    }
+
+    /* ==== STYLE: RESPONSIVE/DIALOG ==== */
+    #detail-dialog {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      width: 100%;
+      max-width: none;
+    }
+    #detail-dialog::backdrop {
+      background: rgba(35, 27, 20, 0.42);
+      backdrop-filter: blur(2px);
+    }
+    #detail-dialog-close {
+      justify-self: end;
+    }
+    @media (max-width: 767px) {
+      #app {
+        padding: var(--sp-3);
+      }
+      #app-main {
+        grid-template-columns: 1fr;
+      }
+      #detail-dialog {
+        width: min(100%, 720px);
+      }
+    }
+    @media (min-width: 768px) {
+      #detail-dialog {
+        display: contents;
+      }
+      #detail-dialog-close {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- ==== SECTION: HEADER/FILTER ==== -->
+    <header id="app-header">
+      <div>
+        <p class="sr-only">위스키 컬렉션</p>
+        <h1 style="margin:0;font-size:clamp(2rem,4vw,3.2rem);line-height:1.1;">위스키 컬렉션</h1>
+        <p style="margin:8px 0 0;color:var(--c-muted);max-width:56ch;">선택된 상태, 필터, 상세, 추천 영역이 worktree 단계별로 채워질 공통 골격입니다.</p>
+      </div>
+      <nav id="filter-bar" aria-label="필터">
+        <button class="filter-btn" data-category="전체" aria-pressed="true" type="button">전체</button>
+        <button class="filter-btn" data-category="피트" aria-pressed="false" type="button">피트</button>
+        <button class="filter-btn" data-category="버번" aria-pressed="false" type="button">버번</button>
+        <button class="filter-btn" data-category="셰리" aria-pressed="false" type="button">셰리</button>
+        <button class="filter-btn" data-category="라이트" aria-pressed="false" type="button">라이트</button>
+      </nav>
+    </header>
+
+    <!-- ==== SECTION: LIST ==== -->
+    <main id="app-main">
+      <section aria-labelledby="list-heading">
+        <h2 id="list-heading" class="sr-only">목록</h2>
+        <div id="app-list" role="list" aria-label="위스키 목록">
+          <div id="list-empty">불러오는 중입니다.</div>
+        </div>
+      </section>
+
+      <!-- ==== SECTION: DETAIL ==== -->
+      <dialog id="detail-dialog">
+        <!-- ==== SECTION: MOBILE_DIALOG ==== -->
+        <button id="detail-dialog-close" type="button" aria-label="상세 닫기">닫기</button>
+        <section id="detail-panel" aria-label="상세 정보">
+          <div id="detail-empty">위스키를 선택하세요.</div>
+          <div id="detail-content" hidden>
+            <header>
+              <h2 id="detail-name">상세 제목</h2>
+              <div id="detail-meta">
+                <p id="detail-distillery">증류소</p>
+                <p id="detail-age">NAS</p>
+                <p id="detail-cask">캐스크</p>
+                <p id="detail-peat">피트</p>
+                <p id="detail-note">테이스팅 노트</p>
+                <p id="detail-price">가격: <span class="price-value">가격 미제공</span></p>
+              </div>
+            </header>
+            <section aria-labelledby="drink-controls-heading">
+              <h3 id="drink-controls-heading" class="sr-only">마신 잔 수</h3>
+              <div id="drink-controls">
+                <button id="drink-dec" type="button" aria-label="마신 잔 수 줄이기">-</button>
+                <strong id="drink-count" aria-live="polite">0</strong>
+                <button id="drink-inc" type="button" aria-label="마신 잔 수 늘리기">+</button>
+              </div>
+            </section>
+            <section aria-labelledby="rating-heading">
+              <h3 id="rating-heading" class="sr-only">평점</h3>
+              <div id="rating-stars" data-rating="0" aria-label="평점 선택">
+                <button class="star" data-value="1" aria-pressed="false" type="button" aria-label="1점">★</button>
+                <button class="star" data-value="2" aria-pressed="false" type="button" aria-label="2점">★</button>
+                <button class="star" data-value="3" aria-pressed="false" type="button" aria-label="3점">★</button>
+                <button class="star" data-value="4" aria-pressed="false" type="button" aria-label="4점">★</button>
+                <button class="star" data-value="5" aria-pressed="false" type="button" aria-label="5점">★</button>
+              </div>
+            </section>
+
+            <!-- ==== SECTION: RECOMMEND ==== -->
+            <section id="recommend-section" aria-labelledby="recommend-heading">
+              <h3 id="recommend-heading">추천</h3>
+              <div id="recommend-list" aria-live="polite"></div>
+              <div id="recommend-empty">아직 추천을 계산할 수 없습니다.</div>
+            </section>
+          </div>
+        </section>
+      </dialog>
+    </main>
+  </div>
+
+  <script>
+    // ==== JS: MOCK_DATA ====
+    const COLLECTION = [
+      { id: 'lagavulin-16', name: '라가불린 16', distillery: 'Lagavulin', category: '피트', ageYears: 16, caskType: '리필 버번/셰리', peatLevel: 4, tastingNote: '짙은 피트, 연기, 스파이스', priceKRW: 150000 },
+      { id: 'ardbeg-10', name: '아드벡 10', distillery: 'Ardbeg', category: '피트', ageYears: 10, caskType: '버번', peatLevel: 5, tastingNote: '강한 피트, 감귤, 바닐라', priceKRW: 110000 },
+      { id: 'laphroaig-10', name: '라프로익 10', distillery: 'Laphroaig', category: '피트', ageYears: 10, caskType: '버번', peatLevel: 5, tastingNote: '의약품 같은 피트, 해풍', priceKRW: 95000 },
+      { id: 'makers-mark', name: '메이커스 마크', distillery: "Maker's Mark", category: '버번', ageYears: null, caskType: '차레드 오크', peatLevel: 0, tastingNote: '부드러운 바닐라, 캐러멜', priceKRW: 55000 },
+      { id: 'bulleit-bourbon', name: '불릿 버번', distillery: 'Bulleit', category: '버번', ageYears: null, caskType: '새 오크', peatLevel: 0, tastingNote: '스파이시, 오크, 메이플', priceKRW: 48000 },
+      { id: 'macallan-12-sherry', name: '맥캘란 12 셰리', distillery: 'Macallan', category: '셰리', ageYears: 12, caskType: '셰리 오크', peatLevel: 0, tastingNote: '건포도, 오렌지, 스파이스', priceKRW: 130000 },
+      { id: 'glendronach-12', name: '글렌드로나흐 12', distillery: 'GlenDronach', category: '셰리', ageYears: 12, caskType: 'PX/올로로소 셰리', peatLevel: 0, tastingNote: '진한 과일과 초콜릿', priceKRW: 90000 },
+      { id: 'aberlour-abunadh', name: '아벨라워 아부나흐', distillery: 'Aberlour', category: '셰리', ageYears: null, caskType: '올로로소 셰리', peatLevel: 1, tastingNote: '진한 셰리, 오렌지, 스파이스', priceKRW: 120000 },
+      { id: 'springbank-10', name: '스프링뱅크 10', distillery: 'Springbank', category: '라이트', ageYears: 10, caskType: '버번/셰리', peatLevel: 2, tastingNote: '가벼운 피트, 해풍, 과일', priceKRW: 105000 },
+      { id: 'longrow-peated', name: '롱로우 피티드', distillery: 'Springbank', category: '라이트', ageYears: null, caskType: '버번/셰리', peatLevel: 4, tastingNote: '묵직한 피트, 오일, 소금기', priceKRW: 115000 }
+    ];
+
+    // ==== JS: STATE ====
+    const LS_KEY = 'whisky-collection-v1';
+    const state = {
+      collection: COLLECTION,
+      records: {},
+      activeFilter: '전체',
+      selectedId: null
+    };
+
+    // ==== JS: DOM_REFS ====
+    const refs = {
+      app: document.getElementById('app'),
+      filterBar: document.getElementById('filter-bar'),
+      list: document.getElementById('app-list'),
+      listEmpty: document.getElementById('list-empty'),
+      detailDialog: document.getElementById('detail-dialog'),
+      detailDialogClose: document.getElementById('detail-dialog-close'),
+      detailPanel: document.getElementById('detail-panel'),
+      detailEmpty: document.getElementById('detail-empty'),
+      detailContent: document.getElementById('detail-content'),
+      detailName: document.getElementById('detail-name'),
+      detailDistillery: document.getElementById('detail-distillery'),
+      detailAge: document.getElementById('detail-age'),
+      detailCask: document.getElementById('detail-cask'),
+      detailPeat: document.getElementById('detail-peat'),
+      detailNote: document.getElementById('detail-note'),
+      detailPrice: document.getElementById('detail-price'),
+      drinkCount: document.getElementById('drink-count'),
+      drinkDec: document.getElementById('drink-dec'),
+      drinkInc: document.getElementById('drink-inc'),
+      ratingStars: document.getElementById('rating-stars'),
+      recommendSection: document.getElementById('recommend-section'),
+      recommendList: document.getElementById('recommend-list'),
+      recommendEmpty: document.getElementById('recommend-empty')
+    };
+
+    // ==== JS: STATE HELPERS ====
+    function getRecord(id) {
+      return state.records[id] || { drinkCount: 0, rating: 0 };
+    }
+
+    function getFilteredCollection() {
+      return state.activeFilter === '전체'
+        ? state.collection
+        : state.collection.filter((item) => item.category === state.activeFilter);
+    }
+
+    // ==== JS: RECOMMEND ====
+    function computeRecommendations(currentState) {
+      const ratedEntries = currentState.collection
+        .map((item) => ({ item, record: currentState.records[item.id] || { drinkCount: 0, rating: 0 } }))
+        .filter(({ record }) => record.rating > 0);
+
+      if (!ratedEntries.length) {
+        return { items: [], fallback: 'no-rating' };
+      }
+
+      ratedEntries.sort((left, right) => {
+        if (right.record.rating !== left.record.rating) {
+          return right.record.rating - left.record.rating;
+        }
+
+        if (right.record.drinkCount !== left.record.drinkCount) {
+          return right.record.drinkCount - left.record.drinkCount;
+        }
+
+        return left.item.priceKRW - right.item.priceKRW;
+      });
+
+      const seed = ratedEntries[0].item;
+      const candidates = currentState.collection
+        .filter((item) => item.id !== seed.id)
+        .map((item) => ({
+          item,
+          record: currentState.records[item.id] || { drinkCount: 0, rating: 0 }
+        }))
+        .filter(({ record }) => record.drinkCount === 0)
+        .filter(({ item }) => item.category === seed.category || Math.abs(item.peatLevel - seed.peatLevel) <= 1)
+        .sort((left, right) => {
+          const leftCategoryMatch = left.item.category === seed.category ? 0 : 1;
+          const rightCategoryMatch = right.item.category === seed.category ? 0 : 1;
+
+          if (leftCategoryMatch !== rightCategoryMatch) {
+            return leftCategoryMatch - rightCategoryMatch;
+          }
+
+          const leftPeatDelta = Math.abs(left.item.peatLevel - seed.peatLevel);
+          const rightPeatDelta = Math.abs(right.item.peatLevel - seed.peatLevel);
+
+          if (leftPeatDelta !== rightPeatDelta) {
+            return leftPeatDelta - rightPeatDelta;
+          }
+
+          return left.item.priceKRW - right.item.priceKRW;
+        })
+        .slice(0, 3)
+        .map(({ item }) => item);
+
+      if (!candidates.length) {
+        return { items: [], fallback: 'no-candidate' };
+      }
+
+      return { items: candidates, fallback: null };
+    }
+
+    // ==== JS: RENDER ====
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function formatAge(ageYears) {
+      return ageYears === null ? 'NAS' : `${ageYears}년`;
+    }
+
+    function formatPrice(priceKRW) {
+      return `${Number(priceKRW).toLocaleString('ko-KR')}원`;
+    }
+
+    function renderList() {
+      const items = getFilteredCollection();
+
+      if (!items.length) {
+        refs.list.innerHTML = '<div id="list-empty">선택한 카테고리에 위스키가 없습니다.</div>';
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+
+      for (const item of items) {
+        const record = getRecord(item.id);
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'whisky-card';
+        card.dataset.id = item.id;
+        card.setAttribute('aria-selected', String(state.selectedId === item.id));
+        card.setAttribute('role', 'listitem');
+        card.innerHTML = `
+          <strong>${escapeHtml(item.name)}</strong>
+          <div style="margin-top:8px;color:var(--c-muted);display:grid;gap:4px;">
+            <span>${escapeHtml(item.distillery)}</span>
+            <span>${escapeHtml(item.category)} · ${formatAge(item.ageYears)}</span>
+            <span>피트 ${item.peatLevel} · 마신 잔 수 ${record.drinkCount}</span>
+            <span>평점 ${record.rating === 0 ? '미정' : `${record.rating}점`}</span>
+          </div>
+        `;
+        fragment.appendChild(card);
+      }
+
+      refs.list.replaceChildren(fragment);
+    }
+
+    function renderDetail() {
+      const selected = state.collection.find((item) => item.id === state.selectedId) || null;
+
+      refs.detailEmpty.hidden = Boolean(selected);
+      refs.detailContent.hidden = !selected;
+
+      if (!selected) {
+        refs.detailPrice.textContent = '가격: 가격 미제공';
+        refs.detailName.textContent = '상세 제목';
+        refs.detailDistillery.textContent = '증류소';
+        refs.detailAge.textContent = 'NAS';
+        refs.detailCask.textContent = '캐스크';
+        refs.detailPeat.textContent = '피트';
+        refs.detailNote.textContent = '테이스팅 노트';
+        refs.drinkCount.textContent = '0';
+        refs.ratingStars.dataset.rating = '0';
+        refs.ratingStars.querySelectorAll('.star').forEach((star) => {
+          star.setAttribute('aria-pressed', 'false');
+        });
+        return;
+      }
+
+      const record = getRecord(selected.id);
+
+      refs.detailName.textContent = selected.name;
+      refs.detailDistillery.textContent = `증류소: ${selected.distillery}`;
+      refs.detailAge.textContent = `숙성: ${formatAge(selected.ageYears)}`;
+      refs.detailCask.textContent = `캐스크: ${selected.caskType}`;
+      refs.detailPeat.textContent = `피트: ${selected.peatLevel}`;
+      refs.detailNote.textContent = `노트: ${selected.tastingNote}`;
+      refs.detailPrice.innerHTML = `가격: <span class="price-value">${formatPrice(selected.priceKRW)}</span>`;
+      refs.drinkCount.textContent = String(record.drinkCount);
+
+      const rating = Number(record.rating || 0);
+      refs.ratingStars.dataset.rating = String(rating);
+      refs.ratingStars.querySelectorAll('.star').forEach((star) => {
+        const value = Number(star.dataset.value);
+        star.setAttribute('aria-pressed', String(value <= rating));
+      });
+    }
+
+    function renderRecommendations() {
+      const result = computeRecommendations(state);
+      refs.recommendList.replaceChildren();
+      refs.recommendEmpty.hidden = true;
+
+      if (!result.items.length) {
+        refs.recommendEmpty.hidden = false;
+        refs.recommendEmpty.textContent = result.fallback === 'no-rating'
+          ? '아직 평점이 없어 추천을 만들 수 없습니다.'
+          : '조건에 맞는 추천이 없습니다.';
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      for (const item of result.items) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'recommend-card';
+        card.dataset.id = item.id;
+        card.innerHTML = `
+          <strong>${escapeHtml(item.name)}</strong>
+          <div style="margin-top:8px;color:var(--c-muted);display:grid;gap:4px;">
+            <span>${escapeHtml(item.distillery)}</span>
+            <span>${escapeHtml(item.category)} · ${formatAge(item.ageYears)}</span>
+            <span>피트 ${item.peatLevel} · ${formatPrice(item.priceKRW)}</span>
+          </div>
+        `;
+        fragment.appendChild(card);
+      }
+
+      refs.recommendList.appendChild(fragment);
+    }
+
+    function render() {
+      renderList();
+      renderDetail();
+      renderRecommendations();
+    }
+
+    // ==== JS: PERSISTENCE ====
+    function normalizeRecordEntry(entry) {
+      if (!entry || typeof entry !== 'object') {
+        return { drinkCount: 0, rating: 0 };
+      }
+
+      const drinkCount = Number.isFinite(Number(entry.drinkCount))
+        ? Math.max(0, Math.floor(Number(entry.drinkCount)))
+        : 0;
+      const rating = Number.isFinite(Number(entry.rating))
+        ? Math.min(5, Math.max(0, Math.floor(Number(entry.rating))))
+        : 0;
+
+      return { drinkCount, rating };
+    }
+
+    function loadRecords() {
+      try {
+        const raw = localStorage.getItem(LS_KEY);
+        if (!raw) {
+          return {};
+        }
+
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object') {
+          return {};
+        }
+
+        const nextRecords = {};
+        for (const [id, entry] of Object.entries(parsed)) {
+          nextRecords[id] = normalizeRecordEntry(entry);
+        }
+
+        return nextRecords;
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function saveRecords() {
+      try {
+        const serialized = {};
+        for (const [id, entry] of Object.entries(state.records)) {
+          serialized[id] = normalizeRecordEntry(entry);
+        }
+
+        localStorage.setItem(LS_KEY, JSON.stringify(serialized));
+      } catch (error) {}
+    }
+
+    // ==== JS: EVENTS ====
+    function updateFilterButtons() {
+      refs.filterBar.querySelectorAll('.filter-btn').forEach((button) => {
+        button.setAttribute('aria-pressed', String(button.dataset.category === state.activeFilter));
+      });
+    }
+
+    function isMobileViewport() {
+      return window.matchMedia('(max-width: 767px)').matches;
+    }
+
+    function openDetailDialog() {
+      if (!isMobileViewport() || refs.detailDialog.open) {
+        return;
+      }
+
+      refs.detailDialog.showModal();
+    }
+
+    function closeDetailDialog() {
+      if (refs.detailDialog.open) {
+        refs.detailDialog.close();
+      }
+    }
+
+    function setFilter(category) {
+      state.activeFilter = category;
+      render();
+      updateFilterButtons();
+    }
+
+    function selectWhisky(id) {
+      state.selectedId = id;
+      render();
+
+      if (isMobileViewport()) {
+        openDetailDialog();
+      }
+    }
+
+    function adjustDrink(id, delta) {
+      const current = getRecord(id);
+      const nextValue = Math.max(0, current.drinkCount + delta);
+      state.records[id] = { ...current, drinkCount: nextValue };
+      saveRecords();
+      render();
+    }
+
+    function setRating(id, rating) {
+      const current = getRecord(id);
+      const nextValue = Math.min(5, Math.max(0, rating));
+      state.records[id] = { ...current, rating: nextValue };
+      saveRecords();
+      render();
+    }
+
+    function bindEvents() {
+      refs.filterBar.addEventListener('click', (event) => {
+        const button = event.target.closest('.filter-btn');
+        if (!button) {
+          return;
+        }
+
+        setFilter(button.dataset.category);
+      });
+
+      refs.list.addEventListener('click', (event) => {
+        const card = event.target.closest('.whisky-card[data-id]');
+        if (!card) {
+          return;
+        }
+
+        selectWhisky(card.dataset.id);
+      });
+
+      refs.recommendList.addEventListener('click', (event) => {
+        const card = event.target.closest('.recommend-card[data-id]');
+        if (!card) {
+          return;
+        }
+
+        selectWhisky(card.dataset.id);
+      });
+
+      refs.detailPanel.addEventListener('click', (event) => {
+        const inc = event.target.closest('#drink-inc');
+        const dec = event.target.closest('#drink-dec');
+        const star = event.target.closest('.star[data-value]');
+
+        if (!state.selectedId) {
+          return;
+        }
+
+        if (inc) {
+          adjustDrink(state.selectedId, 1);
+          return;
+        }
+
+        if (dec) {
+          adjustDrink(state.selectedId, -1);
+          return;
+        }
+
+        if (star) {
+          setRating(state.selectedId, Number(star.dataset.value));
+        }
+      });
+
+      refs.detailDialogClose.addEventListener('click', () => {
+        closeDetailDialog();
+      });
+
+      refs.detailDialog.addEventListener('cancel', () => {
+        closeDetailDialog();
+      });
+    }
+
+    // ==== JS: INIT ====
+    function init() {
+      state.records = loadRecords();
+      bindEvents();
+      updateFilterButtons();
+      render();
+    }
+
+    window.COLLECTION = COLLECTION;
+    window.state = state;
+    window.refs = refs;
+    window.getRecord = getRecord;
+    window.getFilteredCollection = getFilteredCollection;
+    window.computeRecommendations = computeRecommendations;
+    window.render = render;
+    window.loadRecords = loadRecords;
+    window.saveRecords = saveRecords;
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
