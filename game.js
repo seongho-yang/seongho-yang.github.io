@@ -183,7 +183,7 @@
 
   function setDirection(name) {
     const next = directions[name];
-    if (!next || next.x + direction.x === 0 && next.y + direction.y === 0) return;
+    if (!next || next.x + queuedDirection.x === 0 && next.y + queuedDirection.y === 0) return;
     queuedDirection = next;
   }
 
